@@ -13,6 +13,7 @@ import 'package:nahpu/services/database/database.dart';
 import 'package:nahpu/services/personnel_services.dart';
 import 'package:nahpu/services/taxonomy_services.dart';
 import 'package:nahpu/services/utility_services.dart';
+import 'package:nahpu/services/validation/models.dart';
 
 class SpecimenListPage extends ConsumerStatefulWidget {
   const SpecimenListPage({
@@ -157,10 +158,12 @@ class SpecimenList extends StatelessWidget {
     super.key,
     required this.data,
     required this.additionalHeight,
+    this.validationResults,
   });
 
   final List<SpecimenData> data;
   final int additionalHeight;
+  final List<ValidationResult>? validationResults;
 
   @override
   Widget build(BuildContext context) {
@@ -179,10 +182,16 @@ class SpecimenList extends StatelessWidget {
               return ListTile(
                 leading: Icon(_getLeadingIcon(data[index].taxonGroup)),
                 title: SpecimenListTitle(
-                    catalogerID: data[index].catalogerID,
-                    fieldNumber: data[index].fieldNumber),
+                  catalogerID: data[index].catalogerID,
+                  fieldNumber: data[index].fieldNumber,
+                  speciesID: data[index].speciesID,
+                ),
                 subtitle: SpecimenListSubtitle(
                   data: data[index],
+                  issues: validationResults
+                      ?.where((e) => e.specimen.uuid == data[index].uuid)
+                      .expand((e) => e.issues)
+                      .toList(),
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {
@@ -211,13 +220,25 @@ class SpecimenListTitle extends ConsumerWidget {
     super.key,
     required this.catalogerID,
     required this.fieldNumber,
+    required this.speciesID,
   });
 
   final String? catalogerID;
   final int? fieldNumber;
+  final int? speciesID;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (catalogerID == null && speciesID == null) {
+      return Text(
+        'Empty Specimen',
+        style: Theme.of(context)
+            .textTheme
+            .titleMedium
+            ?.apply(fontStyle: FontStyle.italic),
+      );
+    }
+
     return FutureBuilder(
       builder: (context, snapshot) {
         if (snapshot.hasData) {
@@ -248,19 +269,45 @@ class SpecimenListSubtitle extends ConsumerWidget {
   const SpecimenListSubtitle({
     super.key,
     required this.data,
+    this.issues,
   });
 
   final SpecimenData? data;
+  final List<String>? issues;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return FutureBuilder(
       builder: (context, snapshot) {
         if (snapshot.hasData) {
-          return Text(
-            snapshot.data ?? '',
-            style: Theme.of(context).textTheme.titleSmall,
-          );
+          if (issues != null && issues!.isNotEmpty) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  snapshot.data ?? '',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  children: issues!
+                      .map((e) => Chip(
+                            label: Text(e,
+                                style: Theme.of(context).textTheme.labelSmall),
+                            backgroundColor:
+                                Theme.of(context).colorScheme.errorContainer,
+                          ))
+                      .toList(),
+                ),
+              ],
+            );
+          } else {
+            return Text(
+              snapshot.data ?? '',
+              style: Theme.of(context).textTheme.titleSmall,
+            );
+          }
         } else {
           return const Text('Loading...');
         }

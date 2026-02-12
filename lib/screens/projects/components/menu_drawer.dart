@@ -6,6 +6,7 @@ import 'package:nahpu/screens/export/export_db.dart';
 import 'package:nahpu/screens/export/export_pdf.dart';
 import 'package:nahpu/screens/export/export_records.dart';
 import 'package:nahpu/screens/export/export_report.dart';
+import 'package:nahpu/screens/projects/validation/validation_menu.dart';
 import 'package:nahpu/screens/projects/new_project.dart';
 import 'package:drift/drift.dart' as db;
 import 'package:nahpu/screens/home/home.dart';
@@ -62,6 +63,16 @@ class ProjectMenuDrawerState extends ConsumerState<ProjectMenuDrawer> {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => const ReportForm()),
+              );
+          },
+        ),
+        ListTile(
+          leading: const Icon(Icons.rule_rounded),
+          title: const Text('Data Validation'),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const ValidationMenu()),
             );
           },
         ),

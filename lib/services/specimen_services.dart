@@ -89,6 +89,10 @@ class SpecimenServices extends AppServices {
     return SpecimenQuery(dbAccess).getAllSpecimens(currentProjectUuid);
   }
 
+  Future<List<SpecimenData>> getSpecimensWithNullSpecies() async {
+    return SpecimenQuery(dbAccess).getSpecimensWithNullSpecies(currentProjectUuid);
+  }
+
   Future<List<String>> getAllSpecimenUuids() async {
     return SpecimenQuery(dbAccess).getAllSpecimenUuids(currentProjectUuid);
   }
@@ -182,6 +186,11 @@ class SpecimenServices extends AppServices {
             element.taxonGroup == 'Bats')
         .toList();
     return filteredList;
+  }
+
+  Future<List<SpecimenData>> getSpecimensByTaxonId(int taxonId) async {
+    return SpecimenQuery(dbAccess)
+        .getSpecimensByTaxonId(currentProjectUuid, taxonId);
   }
 
   Future<List<int?>> getAllSpecies() {
